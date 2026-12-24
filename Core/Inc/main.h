@@ -73,6 +73,8 @@ void Error_Handler(void);
 #define T_VCP_RX_GPIO_Port GPIOA
 #define T_VCP_RXA2_Pin GPIO_PIN_2
 #define T_VCP_RXA2_GPIO_Port GPIOA
+#define Signal_Pin GPIO_PIN_7
+#define Signal_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
