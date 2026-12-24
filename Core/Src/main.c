@@ -98,7 +98,7 @@ int main(void)
   MX_TIM17_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start_IT(&htim16); //50ms clock (may be changed later)
-  HAL_TIM_Base_Start_IT(&htim17); //3min clock
+  //HAL_TIM_Base_Start_IT(&htim17); //3min clock
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -318,7 +318,14 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
 	if (htim->Instance == TIM16)
 	{
-		// Code to execute when TIM16 period elapses
+		if (HAL_GPIO_ReadPin(Door_Reader_GPIO_Port, Door_Reader_Pin) == GPIO_PIN_RESET) // Door is open when Pin is low
+		{
+			HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET); // Turn on signal
+		}
+		else // Door is closed
+		{
+			HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET); // Turn off signal
+		}
 	}
 	else if (htim->Instance == TIM17)
 	{
