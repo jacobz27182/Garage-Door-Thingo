@@ -97,7 +97,8 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM17_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_TIM_Base_Start_IT(&htim16); //50ms clock (may be changed later)
+  HAL_TIM_Base_Start_IT(&htim17); //3min clock
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -303,7 +304,17 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
+{
+	if (htim->Instance == TIM16)
+	{
+		// Code to execute when TIM16 period elapses
+	}
+	else if (htim->Instance == TIM17)
+	{
+		// Code to execute when TIM17 period elapses
+	}
+}
 /* USER CODE END 4 */
 
 /**
