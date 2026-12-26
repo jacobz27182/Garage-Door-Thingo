@@ -327,7 +327,7 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
-	HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
+	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_15);
 	if (htim->Instance == TIM16)
 	{
 		if (HAL_GPIO_ReadPin(Door_Reader_GPIO_Port, Door_Reader_Pin) == GPIO_PIN_RESET) // Door is open when Pin is low
