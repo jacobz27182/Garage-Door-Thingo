@@ -64,6 +64,7 @@ static void MX_TIM17_Init(void);
 /* USER CODE BEGIN 0 */
 volatile GPIO_PinState current_state = DOOR_CLOSED;
 volatile bool read_ready = false;
+volatile bool heartbeat_flag = false;
 /* USER CODE END 0 */
 
 /**
@@ -120,6 +121,10 @@ int main(void)
             else HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET);
         }
         last_state = current_state;
+    }
+    if (heartbeat_flag){
+        heartbeat_flag = false;
+        //Transmit Heartbeat
     }
     /* USER CODE END WHILE */
 
@@ -351,6 +356,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 	else if (htim->Instance == TIM17)
 	{
 		// Code to execute when TIM17 period elapses
+        heartbeat_flag = true;
 	}
 }
 /* USER CODE END 4 */
