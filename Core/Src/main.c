@@ -62,7 +62,8 @@ static void MX_TIM17_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+volatile GPIO_PinState current_state = DOOR_CLOSED;
+volatile bool read_ready = false;
 /* USER CODE END 0 */
 
 /**
@@ -98,14 +99,28 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM17_Init();
   /* USER CODE BEGIN 2 */
+  GPIO_PinState last_state = DOOR_CLOSED;
+  HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET);
+  bool set = false;
+
   HAL_TIM_Base_Start_IT(&htim16); //50ms clock (may be changed later)
-  //HAL_TIM_Base_Start_IT(&htim17); //3min clock
+  HAL_TIM_Base_Start_IT(&htim17); //3min clock (may be changed later)
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    if (read_ready){
+        read_ready = false;
+        if (current_state != last_state) set ^= true; 
+        if ((current_state == last_state) && set){
+            set = false;
+            if (current_state == DOOR_CLOSED) HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET);
+            else HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET);
+        }
+        last_state = current_state;
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -328,20 +343,11 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
-	static GPIO_PinState last_state = DOOR_CLOSED;
-    static bool set = false;
     // HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_15); debug use
-	if (htim->Instance == TIM16)
-	{   
-        GPIO_PinState current_state = HAL_GPIO_ReadPin(Door_Reader_GPIO_Port, Door_Reader_Pin);
-		if (current_state != last_state) set = true;
-        if ((current_state == last_state) && set){
-            set = false;
-            if (current_state == DOOR_CLOSED) HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET);
-            else HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET);
-        }
-        last_state = current_state;
-	}
+	if (htim->Instance == TIM16){
+        current_state = HAL_GPIO_ReadPin(Door_Reader_GPIO_Port, Door_Reader_Pin);
+        read_ready = true;
+    } 	
 	else if (htim->Instance == TIM17)
 	{
 		// Code to execute when TIM17 period elapses
