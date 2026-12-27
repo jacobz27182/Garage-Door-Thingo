@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdbool.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -31,7 +31,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define DOOR_OPEN GPIO_PIN_RESET
+#define DOOR_CLOSED GPIO_PIN_SET
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -327,17 +328,19 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
-	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_15);
+	static GPIO_PinState last_state = DOOR_CLOSED;
+    static bool set = false;
+    // HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_15); debug use
 	if (htim->Instance == TIM16)
-	{
-		if (HAL_GPIO_ReadPin(Door_Reader_GPIO_Port, Door_Reader_Pin) == GPIO_PIN_RESET) // Door is open when Pin is low
-		{
-			HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET); // Turn on signal
-		}
-		else // Door is closed
-		{
-			HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET); // Turn off signal
-		}
+	{   
+        GPIO_PinState current_state = HAL_GPIO_ReadPin(Door_Reader_GPIO_Port, Door_Reader_Pin);
+		if (current_state != last_state) set = true;
+        if ((current_state == last_state) && set){
+            set = false;
+            if (current_state == DOOR_CLOSED) HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET);
+            else HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET);
+        }
+        last_state = current_state;
 	}
 	else if (htim->Instance == TIM17)
 	{
