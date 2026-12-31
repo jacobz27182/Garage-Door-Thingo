@@ -117,8 +117,13 @@ int main(void)
         if (current_state != last_state) set ^= true; 
         if ((current_state == last_state) && set){
             set = false;
-            if (current_state == DOOR_CLOSED) HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET);
-            else HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET);
+            if (current_state == DOOR_CLOSED) {
+                HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_RESET);
+                HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_RESET);
+            } else {
+                HAL_GPIO_WritePin(Signal_GPIO_Port, Signal_Pin, GPIO_PIN_SET);
+                HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_SET);
+            }
         }
         last_state = current_state;
     }
