@@ -40,6 +40,17 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define RF_FREQUENCY          915000000 
+
+#define LORA_BANDWIDTH        0           /* 0: 125 kHz, 1: 250 kHz, 2: 500 kHz */
+#define LORA_SPREADING_FACTOR 7           /* SF7..SF12 */
+#define LORA_CODINGRATE       1           /* 1: 4/5, 2: 4/6, 3: 4/7, 4: 4/8 */
+#define LORA_PREAMBLE_LENGTH  8
+#define LORA_FIX_LENGTH_PAYLOAD_ON false
+#define LORA_IQ_INVERSION_ON  false
+
+#define TX_OUTPUT_POWER       14          /* dBm */
+#define TX_TIMEOUT_VALUE      3000        /* ms */
 
 /* USER CODE END PD */
 
@@ -107,7 +118,14 @@ void SubghzApp_Init(void)
   Radio.Init(&RadioEvents);
 
   /* USER CODE BEGIN SubghzApp_Init_2 */
+  Radio.SetChannel(RF_FREQUENCY);
 
+  Radio.SetTxConfig(MODEM_LORA, TX_OUTPUT_POWER, 0, LORA_BANDWIDTH,
+                  LORA_SPREADING_FACTOR, LORA_CODINGRATE,
+                  LORA_PREAMBLE_LENGTH, LORA_FIX_LENGTH_PAYLOAD_ON,
+                  true, 0, 0, LORA_IQ_INVERSION_ON, TX_TIMEOUT_VALUE);
+
+  Radio.SetMaxPayloadLength(MODEM_LORA, MAX_APP_BUFFER_SIZE);
   /* USER CODE END SubghzApp_Init_2 */
 }
 
