@@ -50,7 +50,7 @@
 #define LORA_IQ_INVERSION_ON  false
 
 #define LORA_SYMBOL_TIMEOUT  0
-#define MAX_APP_BUFFER_SIZE 64;
+#define MAX_APP_BUFFER_SIZE 64
 
 /* USER CODE END PD */
 

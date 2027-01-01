@@ -52,6 +52,8 @@
 #define TX_OUTPUT_POWER       14          /* dBm */
 #define TX_TIMEOUT_VALUE      3000        /* ms */
 
+#define MAX_APP_BUFFER_SIZE 64
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
